@@ -1,0 +1,70 @@
+{
+  "protocol_date": "2026-12-22",
+  "main_candidate": "NQC+OMC R1",
+  "raw_initialization": "Shared Raw assignments and centroids for all seeds; no historical checkpoint is required",
+  "training": {
+    "loss": "CE + hard_coverage + 0.1*budget + efficiency_swap",
+    "optimizer": "AdamW",
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "grad_clip": 5.0,
+    "batch_size": 64,
+    "initial_epochs": 4,
+    "multi_round_epochs_per_step": 1,
+    "train_nprobes": [32, 64, 128, 256],
+    "checkpoint": "final epoch only; no validation checkpoint selection"
+  },
+  "single_round_budget": {
+    "coverage_floor": "G_M(theta, A0)",
+    "posting_cap": "floor_integer(1.06 * D_M(theta, A0))",
+    "copy_cap": "ceil(N * 323279 / 10004480), with LAION pinned to 323279"
+  },
+  "multi_round_budget": {
+    "coverage_floor": "G_M(theta_new, A_prev)",
+    "posting_cap": "max(D_M(theta_new, A_prev), floor_integer(1.06 * D_M(theta_new, A0)))",
+    "routes": "Recomputed under the new theta for every organization call"
+  },
+  "main_seed_matrix": [
+    "N0+O0", "NQ+O0", "NC+O0", "NQC+O0", "NQC+OM", "NQC+OC",
+    "NQC+OMC R1", "NQ+OMC", "NC+OMC", "NQC+OMC R2", "NQC+OMC R3"
+  ],
+  "laion_additional": "Fixed A1 with two additional build traversals; no organization rebuild",
+  "second_seed_matrix": ["NQC+O0", "NQC+OMC R1"],
+  "second_seed_raw_reuse": "N0+O0 is reused from seed42 and is not an independent algorithm seed",
+  "public_matrix": ["N0+O0", "NQC+O0", "NQC+OMC R1"],
+  "public_semantics": "Frozen confirmation evaluation on historically used datasets, not an untouched holdout",
+  "external_baselines": {
+    "t2i1m": ["CORAL", "CORAL-skip2"],
+    "t2i10m": ["CORAL", "CORAL-skip2"],
+    "laion10m": ["raw-IP CORAL"]
+  },
+  "work_counts": {
+    "navigation_training_jobs": 19,
+    "organization_build_jobs": 24,
+    "validation_states": 40,
+    "public_states": 9,
+    "external_validation_and_public_curves": 10,
+    "total_full_curve_evaluations": 59
+  },
+  "reuse": {
+    "NQ": "NQ+O0 and NQ+OMC",
+    "NC": "NC+O0 and NC+OMC",
+    "NQC": "NQC+O0, NQC+OM, NQC+OC, NQC+OMC R1, then R2/R3",
+    "no_cross_navigation_lists": true,
+    "multi_intermediate_states": "build G/D/K and model deltas only; no additional full validation"
+  },
+  "timing": {
+    "route_batch": 64,
+    "validation_warmup": 5,
+    "validation_repeats": 10,
+    "public_warmup": 20,
+    "public_repeats": 20,
+    "exact_repeat": 2,
+    "dedup": true,
+    "overfetch": 2,
+    "serial": true,
+    "oom_rule": "Only minimum batch repair, followed by rerunning the affected point for every compared state"
+  },
+  "recommendation_rule": "The predeclared candidate remains NQC+OMC R1. Any different recommendation is validation-driven and receives no additional public selection run.",
+  "stop_rule": "Stop after the frozen matrix. No fourth round, new model, candidate search, loss search, or extra seed"
+}

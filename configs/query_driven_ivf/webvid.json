@@ -1,0 +1,29 @@
+{
+  "key": "webvid25m",
+  "root": "/root/datasets/jointnav/webvid25m-raw-ip",
+  "base": {"path": "base.fbin", "shape": [2505000, 512], "dtype": "float32"},
+  "splits": {
+    "train": {"query": "query.train.fbin", "gt": "query.train.gt.bin", "rows": 1000000, "gt_sha256": null},
+    "validation": {"query": "query.val.fbin", "gt": "query.val.gt.bin", "rows": 10000, "gt_sha256": null},
+    "public": {"query": "query.val.fbin", "gt": "query.val.gt.bin", "rows": 10000, "gt_sha256": null}
+  },
+  "metric": "ip",
+  "normalize": false,
+  "raw_ivf": {
+    "path": "/root/datasets/jointnav/webvid25m-raw-ip/ivf/n10000/raw_ivf.npz",
+    "nlist": 10000,
+    "kmeans_sample": 640000,
+    "kmeans_iterations": 25,
+    "kmeans_seed": 42,
+    "sha256": null
+  },
+  "temperature": 0.05948061868548393,
+  "temperature_source": "LAION 512-dimensional raw-IP protocol inheritance; no WebVid tuning",
+  "epochs": 4,
+  "steps_per_epoch": 15625,
+  "nprobes": [1, 2, 4, 8, 16, 32, 64, 128, 256],
+  "validation_anchors": {"source": "WebVid CORAL validation curve", "values": []},
+  "public_anchors": {"source": "WebVid CORAL validation curve", "values": []},
+  "exact_batch": {"default": 10000, "128": 5000, "256": 2500},
+  "evaluation_protocol": "Official WebVid 10K queries; first 100 of official top-500 GT; raw-IP normalize=false"
+}

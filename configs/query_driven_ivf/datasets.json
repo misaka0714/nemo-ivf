@@ -1,0 +1,70 @@
+{
+  "protocol_date": "2026-12-22",
+  "copy_budget": {
+    "ratio_numerator": 323279,
+    "ratio_denominator": 10004480,
+    "laion_exact_k": 323279,
+    "access_margin": 0.06,
+    "support_min": 5,
+    "demand_topk": 4
+  },
+  "datasets": {
+    "t2i1m": {
+      "root": "/root/datasets/jointnav/t2i1m-ood-100k",
+      "base": {"path": "base.fbin", "shape": [1000000, 200], "dtype": "float32"},
+      "splits": {
+        "train": {"query": "query.train.fbin", "gt": "query.train.gt.bin", "rows": 100000, "gt_sha256": "b7040edac31e7ecc9f772024c5692c311d0c72f6f40be748730312c8a55d719f"},
+        "validation": {"query": "query.val.fbin", "gt": "query.val.gt.bin", "rows": 100000, "gt_sha256": "7f49e29de81621b4e756c5a10389dbea6b74f03f080aba70a768c38bbf423292"},
+        "public": {"query": "query.test.fbin", "gt": "query.test.gt.bin", "rows": 10000, "gt_sha256": "1bd4f1756028ebce0798f879219567778352273cd4e8fecd697a50613226c660"}
+      },
+      "metric": "l2",
+      "normalize": false,
+      "raw_ivf": {"path": "/root/datasets/jointnav/t2i1m-ood/ivf/n8192/raw_ivf.npz", "nlist": 8192, "kmeans_sample": 100000, "kmeans_iterations": 25, "kmeans_seed": 42, "sha256": "ef074a172b53dfdbb686594e373b760c5110184b1c3f8909e51ac390842eb99b"},
+      "temperature": 0.16606026887893677,
+      "epochs": 4,
+      "steps_per_epoch": 1563,
+      "nprobes": [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024],
+      "validation_anchors": {"source": "third_party/CORAL/evaluation/t2i_1m_coral_baseline_curve_r1/t2i-1M-coral_l2_32_100.0_1.csv", "values": [0.888813, 0.909458, 0.925166, 0.936119, 0.950513, 0.959332, 0.965282]},
+      "public_anchors": {"source": "third_party/CORAL/evaluation/t2i_1m_coral_public_baseline_r1/t2i-1M-coral_l2_32_100.0_1.csv", "values": [0.889993, 0.91043, 0.926109, 0.937107, 0.95062, 0.95933, 0.965111]},
+      "exact_batch": {"default": 10000, "256": 2500, "512": 2500, "1024": 500}
+    },
+    "t2i10m": {
+      "root": "/root/datasets/jointnav/t2i10m-ood",
+      "base": {"path": "base.fbin", "shape": [10000000, 200], "dtype": "float32"},
+      "splits": {
+        "train": {"query": "query.train.fbin", "gt": "query.train.gt.bin", "rows": 1000000, "gt_sha256": "0ec36f6aeff9a544089d84c96d75a2612b7c21f63b3fb8123ce88b5005d8b526"},
+        "validation": {"query": "query.val.fbin", "gt": "query.val.gt.bin", "rows": 100000, "gt_sha256": "5afadbbfcd63d93a10ed10614885755eb0c95a3e4e7db1b32094f4818c070fd9"},
+        "public": {"query": "query.test.fbin", "gt": "query.test.gt.bin", "rows": 10000, "gt_sha256": "a3ba86bc68b0b21378523bf65d5038328a1ecdde4cce3dac36fb436d87a34995"}
+      },
+      "metric": "l2",
+      "normalize": false,
+      "raw_ivf": {"path": "/root/datasets/jointnav/t2i10m-ood/ivf/n16384_s640k/raw_ivf.npz", "nlist": 16384, "kmeans_sample": 640000, "kmeans_iterations": 25, "kmeans_seed": 42, "sha256": "57c7f4605a95c104d977dad7103e01e6bab01771d2015b685f907728171fc6af"},
+      "temperature": 0.16683167219161987,
+      "epochs": 4,
+      "steps_per_epoch": 15625,
+      "nprobes": [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024],
+      "validation_anchors": {"source": "third_party/CORAL/evaluation/t2i_10m_coral_baseline_val/t2i-10M-coral_l2_32_100.0_1.csv", "values": [0.841986, 0.867769, 0.887443, 0.901683, 0.920996, 0.933472, 0.94221, 0.948671, 0.953927, 0.961417, 0.966805]},
+      "public_anchors": {"source": "third_party/CORAL/evaluation/t2i_10m_coral_baseline_public/t2i-10M-coral_l2_32_100.0_1.csv", "values": [0.843371, 0.869263, 0.88906, 0.903262, 0.9218, 0.933953, 0.942929, 0.949396, 0.954073, 0.961681, 0.966505]},
+      "exact_batch": {"default": 10000, "256": 2500, "512": 2500, "1024": 500}
+    },
+    "laion10m": {
+      "root": "/root/datasets/jointnav/laion10m-ood-raw-ip",
+      "base": {"path": "base.fbin", "shape": [10004480, 512], "dtype": "float32"},
+      "splits": {
+        "train": {"query": "query.train.fbin", "gt": "query.train.gt.bin", "rows": 1000000, "gt_sha256": "943e62374286f9c5b5c1dbed49b5e6c4a8c43312f2099219fd132439af7ecfc6"},
+        "validation": {"query": "query.val.fbin", "gt": "query.val.gt.bin", "rows": 100000, "gt_sha256": "e8287d73aaefe29a96c3ff2b621fdc14a3163d85fa6cc6c3525234003e65cf10"},
+        "public": {"query": "query.test.fbin", "gt": "query.test.gt.bin", "rows": 10000, "gt_sha256": "56ce3766a790ba25322c27ab6a3cee0dcd73f887e65602f55cb52c880a299c26"}
+      },
+      "metric": "ip",
+      "normalize": false,
+      "raw_ivf": {"path": "/root/datasets/jointnav/laion10m-ood/ivf/n16384_s640k_ip/raw_ivf.npz", "nlist": 16384, "kmeans_sample": 640000, "kmeans_iterations": 25, "kmeans_seed": 42, "sha256": "150c069ba4f081d58355aebcaecd6a8d4e9e5b4ec09b7a4b99173153df3ed56d"},
+      "temperature": 0.05948061868548393,
+      "epochs": 4,
+      "steps_per_epoch": 15625,
+      "nprobes": [1, 2, 4, 8, 16, 32, 64, 128, 256],
+      "validation_anchors": {"source": "runs/ltr_lira_ood_ivf/laion_raw_ip/public_summary.json points[42] (historical source reused for both validation and public)", "values": [0.8024185, 0.8266145, 0.845893, 0.862833, 0.8798215, 0.8931305, 0.90458, 0.9157125, 0.9243655, 0.9309725, 0.9400475]},
+      "public_anchors": {"source": "runs/ltr_lira_ood_ivf/laion_raw_ip/public_summary.json points[42]", "values": [0.8024185, 0.8266145, 0.845893, 0.862833, 0.8798215, 0.8931305, 0.90458, 0.9157125, 0.9243655, 0.9309725, 0.9400475]},
+      "exact_batch": {"default": 10000, "128": 5000, "256": 2500}
+    }
+  }
+}
