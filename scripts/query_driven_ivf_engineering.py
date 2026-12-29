@@ -25,8 +25,8 @@ from scripts.query_driven_ivf_loop import export_binary, read_csv, write_csv
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-RUN_ROOT = PROJECT_ROOT / "runs/query_driven_ivf_engineering"
-FROZEN_ROOT = PROJECT_ROOT / "runs/query_driven_ivf"
+RUN_ROOT = PROJECT_ROOT / "runs/query_driven_ivf_engineering_v2"
+FROZEN_ROOT = PROJECT_ROOT / "runs/query_driven_ivf_v2"
 OPT_BINARY = Path(os.environ.get(
     "NEMO_IVF_BINARY", PROJECT_ROOT / "cpp/build/test_joint_ivf_pipeline_opt"))
 LABELS = ("N0_O0", "NQC_O0", "NQC_OMC_R1")

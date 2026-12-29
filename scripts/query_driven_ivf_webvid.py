@@ -18,8 +18,8 @@ from scripts.query_driven_ivf_engineering import ensure_curve
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DATASET_PATH = PROJECT_ROOT / "configs/query_driven_ivf/webvid.json"
-METHOD_ROOT = PROJECT_ROOT / "runs/query_driven_ivf/webvid25m/seed42"
-ENGINEERING_ROOT = PROJECT_ROOT / "runs/query_driven_ivf_engineering/webvid25m"
+METHOD_ROOT = PROJECT_ROOT / "runs/query_driven_ivf_v2/webvid25m/seed42"
+ENGINEERING_ROOT = PROJECT_ROOT / "runs/query_driven_ivf_engineering_v2/webvid25m"
 EXTERNAL_ROOT = PROJECT_ROOT / "runs/query_driven_ivf_engineering/webvid25m/external/validation"
 LABELS = (
     ("N0_O0", "N0", "O0"),

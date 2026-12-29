@@ -13,13 +13,15 @@ from ood_anns.fbin import open_fbin, sha256_file, write_int32_matrix, write_json
 from ood_anns.ivf_joint import routing_scores, scan_budget_loss, ste_probe_mask
 from ood_anns.navigation import ResidualProjector
 from ood_anns.query_driven_ivf import (
-    RawDLoopRouter, load_raw_d_router, membership_coverage,
+    RawDLoopRouter, load_raw_d_router,
     membership_swap_efficiency_loss, membership_target,
 )
 from scripts.evaluate_parametric_router import generate_routes
-from scripts.train_jointivf_router import (
-    boundary_swap_loss, direct_router_losses, target_cell_distribution,
-)
+from scripts.train_jointivf_router import boundary_swap_loss, target_cell_distribution
+
+
+LOSS_IMPLEMENTATION_VERSION = "ce_budget_swap_v2"
+LOSS_COEFFICIENTS = {"cross_entropy": 1.0, "budget": 0.1, "swap": 1.0}
 
 
 class RawGeometryRouter(nn.Module):
@@ -120,22 +122,19 @@ def train_navigation(
         scores = routing_scores(nav_query, routing_centroids, metric=dataset["metric"])
         if multi:
             target = membership_target(target_cells, copies, centroids.shape[0])
-            cross_entropy = -(target * torch.log_softmax(
-                scores / dataset["temperature"], dim=1)).sum(dim=1).mean()
-            hard_coverage = (1.0 - membership_coverage(probe_mask, target_cells, copies)).mean()
             swap = membership_swap_efficiency_loss(
                 scores, target, target_cells, copies, selected, cell_sizes,
                 dataset["temperature"])
         else:
-            cross_entropy, hard_coverage = direct_router_losses(
-                nav_query, routing_centroids, target_cells, probe_mask,
-                dataset["temperature"], metric=dataset["metric"])
+            target = target_cell_distribution(target_cells, centroids.shape[0])
             swap = boundary_swap_loss(
                 scores, target_cells, selected, dataset["temperature"],
                 cell_sizes=cell_sizes, utility="efficiency")
+        cross_entropy = -(target * torch.log_softmax(
+            scores / dataset["temperature"], dim=1)).sum(dim=1).mean()
         budget = scan_budget_loss(
             probe_mask, cell_sizes, target_budget=budget_per_probe * current_nprobe)
-        loss = cross_entropy + hard_coverage + 0.1 * budget + swap
+        loss = cross_entropy + 0.1 * budget + swap
         if not torch.isfinite(loss):
             raise RuntimeError(f"Non-finite navigation loss at step {step + 1}")
         optimizer.zero_grad(set_to_none=True)
@@ -143,8 +142,7 @@ def train_navigation(
         torch.nn.utils.clip_grad_norm_(parameters, max_norm=5.0)
         optimizer.step()
         history_losses.append([
-            float(cross_entropy.detach()), float(hard_coverage.detach()),
-            float(budget.detach()), float(swap.detach()),
+            float(cross_entropy.detach()), float(budget.detach()), float(swap.detach()),
         ])
         if (step + 1) % 500 == 0:
             print({"phase": "navigation", "mode": mode, "step": step + 1,
@@ -155,12 +153,22 @@ def train_navigation(
         (projector.state_dict()[key] - initial_projector[key]).square().sum()
         for key in initial_projector)) if train_query else torch.tensor(0.0)
     delta_update = torch.linalg.vector_norm(centroid_delta.detach() - previous_delta) if train_cells else torch.tensor(0.0)
+    training_config = {
+        "seed": seed, "batch_size": 64, "epochs": epochs,
+        "steps_per_epoch": steps_per_epoch, "nprobe_schedule": list(nprobe_schedule),
+        "temperature": dataset["temperature"], "optimizer": "AdamW",
+        "learning_rate": 0.001, "weight_decay": 0.0001, "grad_clip": 5.0,
+        "data_order": "numpy default_rng(seed), reseeded by epoch step",
+    }
     model_data = {
         "query_projector": projector.state_dict(), "dimensions": centroids.shape[1],
         "metric": dataset["metric"], "navigation_mode": mode,
         "train_centroids": train_cells, "centroid_delta": centroid_delta.detach().cpu(),
         "epochs": epochs, "steps": total_steps,
         "index": str(index_path), "initial_model": str(initial_model) if initial_model else None,
+        "loss_coefficients": LOSS_COEFFICIENTS,
+        "loss_implementation_version": LOSS_IMPLEMENTATION_VERSION,
+        "training_config": training_config,
     }
     torch.save(model_data, output / "model.tmp")
     os.replace(output / "model.tmp", output / "model.pt")
@@ -168,14 +176,25 @@ def train_navigation(
     history = {
         "mode": mode, "epochs": epochs, "steps": total_steps,
         "steps_per_epoch": steps_per_epoch, "train_nprobe_counts": nprobe_counts,
-        "mean_cross_entropy": float(means[0]), "mean_hard_coverage_loss": float(means[1]),
-        "mean_budget_loss": float(means[2]), "mean_swap_loss": float(means[3]),
+        "mean_cross_entropy": float(means[0]),
+        "mean_budget_loss": float(means[1]), "mean_swap_loss": float(means[2]),
         "training_seconds": training_seconds, "projector_update_l2": float(projector_update),
         "centroid_delta_update_l2": float(delta_update),
         "query_frozen": not train_query, "cell_frozen": not train_cells,
         "raw_centroids_frozen": True, "index": str(index_path),
         "initial_model": str(initial_model) if initial_model else None,
         "index_sha256": sha256_file(index_path), "multi_membership": multi,
+        "train_gt_sha256": sha256_file(root / "query.train.gt.bin"),
+        "loss_coefficients": LOSS_COEFFICIENTS,
+        "loss_implementation_version": LOSS_IMPLEMENTATION_VERSION,
+        "training_config": training_config,
+        "code_sha256": {
+            "navigation_pipeline.py": sha256_file(Path(__file__)),
+            "ivf_joint.py": sha256_file(Path(__file__).with_name("ivf_joint.py")),
+            "query_driven_ivf.py": sha256_file(Path(__file__).with_name("query_driven_ivf.py")),
+            "train_jointivf_router.py": sha256_file(
+                Path(__file__).resolve().parents[2] / "scripts/train_jointivf_router.py"),
+        },
     }
     write_json(output / "history.json", history)
     return history

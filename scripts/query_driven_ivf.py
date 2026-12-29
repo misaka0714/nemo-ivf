@@ -24,7 +24,7 @@ from ood_anns.organization_pipeline import (  # noqa: E402
 )
 
 CONFIG_ROOT = PROJECT_ROOT / "configs/query_driven_ivf"
-RUN_ROOT = PROJECT_ROOT / "runs/query_driven_ivf"
+RUN_ROOT = PROJECT_ROOT / "runs/query_driven_ivf_v2"
 
 
 def load_dataset(key: str) -> dict:

@@ -3,7 +3,7 @@
   "main_candidate": "NQC+OMC R1",
   "raw_initialization": "Shared Raw assignments and centroids for all seeds; no historical checkpoint is required",
   "training": {
-    "loss": "CE + hard_coverage + 0.1*budget + efficiency_swap",
+    "loss": "CE + 0.1*budget + efficiency_swap",
     "optimizer": "AdamW",
     "learning_rate": 0.001,
     "weight_decay": 0.0001,
