@@ -74,3 +74,13 @@ Detailed reports remain in the original research documentation:
 - `2026-12-23-gpu-ivf-kmeans-results.md`
 
 These files are documentation references, not packaged datasets or run artifacts.
+
+## 6. OOD-ANNS baseline results
+
+The current completed RoarGraph/CDMG+ evidence is summarized in [OOD-ANNS Baseline Results](design-docs/active/2026-12-30-ood-anns-baseline-results.md).
+
+- T2I-1M has one complete 38-point curve for each new baseline. At Recall@100=0.95, NEMO-IVF is 1.23x CORAL, 3.56x RoarGraph, and 40.36x CDMG+ by native-backend QPS.
+- WebVid has three RoarGraph runs and two completed CDMG+ runs. NEMO-IVF is 2.74x RoarGraph at Recall@100=0.85 and 2.13x at 0.95; it is 1.20x and 1.30x CORAL at 0.85 and 0.90.
+- T2I-10M and LAION-10M baseline indexes are complete, but their native search curves are not yet available and no performance conclusion is made.
+
+These are system-level CPU/GPU comparisons, not controlled same-hardware algorithm rankings. T2I graph results are L2 adaptations, and NEMO-IVF performs more exact posting scans at the reported anchors despite its higher QPS. The detailed report includes NDC, repeat counts, build costs, source commits, data-lineage checks, and unfinished-work limitations.

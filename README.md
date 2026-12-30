@@ -13,7 +13,7 @@ Standard IVF fixes both centroid-based routing and single-home membership. NEMO-
 
 The original query and base vectors, final L2/raw-IP distance, ground truth, and exact ranking semantics remain unchanged.
 
-See [Algorithm](docs/ALGORITHM.md), [Code Guide](docs/CODE_GUIDE.md), and [Validation Results](docs/RESULTS.md).
+See [Algorithm](docs/ALGORITHM.md), [Code Guide](docs/CODE_GUIDE.md), [Validation Results](docs/RESULTS.md), and [current OOD-ANNS baseline results](docs/design-docs/active/2026-12-30-ood-anns-baseline-results.md).
 
 The evaluation toolkit also supports native RoarGraph and CDMG+ build/search adapters for T2I, LAION, and WebVid, with shared build-query/GT budgets, independent Recall@100 recomputation, NDC/QPS curves, and offline cost manifests. T2I graph results are labeled as L2 adaptations; CORAL-backend graph replay is not treated as an official baseline result. See the [OOD-ANNS comparison protocol](docs/design-docs/active/2026-12-30-ood-anns-baselines.md).
 
