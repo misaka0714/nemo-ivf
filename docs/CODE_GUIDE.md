@@ -103,6 +103,23 @@ Standalone preassigned exact evaluator:
 
 Build both through the repository’s standalone `cpp/CMakeLists.txt`; no CORAL source checkout is required. A GPU-enabled FAISS library is still required even if the evaluator’s `--cpu` option is used, because GPU FAISS types are linked.
 
+### Official RoarGraph and CDMG+ baselines
+
+`prepare_ood_baselines.py` validates dataset/query/GT shapes and hashes, creates official GT containers, and builds a small fixture. `evaluate_ood_baselines.py` builds native indexes, runs official CPU searches, writes per-L labels, and independently recomputes Recall@100. `summarize_ood_comparison.py` merges these results with existing frozen NEMO-IVF and CORAL curves.
+
+Typical commands are:
+
+```bash
+python scripts/prepare_ood_baselines.py preflight --dataset all --device cuda:5
+python scripts/evaluate_ood_baselines.py build --dataset t2i1m --method roargraph
+python scripts/evaluate_ood_baselines.py build --dataset t2i1m --method cdmg --device cuda:5
+python scripts/evaluate_ood_baselines.py search --dataset t2i1m --method roargraph --repeat 1
+python scripts/evaluate_ood_baselines.py summary --dataset t2i1m --method roargraph --repeats 1
+python scripts/summarize_ood_comparison.py --dataset t2i1m
+```
+
+RoarGraph evaluation GT contains all IDs followed by all distances; CDMG search GT is ID-only. The two paths therefore share IDs but not container layout. T2I graph results are explicitly labeled L2 adaptations. WebVid baselines use the verified 1M training subset, not the official 2.5M-query prebuilt graph. See `docs/design-docs/active/2026-12-30-ood-anns-baselines.md` for the frozen protocol.
+
 ## 5. Configuration
 
 `configs/query_driven_ivf/datasets.json` contains:
@@ -127,6 +144,9 @@ Absolute dataset paths in these files are examples from the original environment
 | `NEMO_IVF_BINARY` | Override exact IVF evaluator path |
 | `GPU_KMEANS_BINARY` | Override native GPU KMeans path |
 | `CORAL_ROOT` | Optional external CORAL checkout for baseline evaluation |
+| `ROARGRAPH_ROOT` | Official RoarGraph checkout used for native build/search |
+| `CDMG_ROOT` | Official CDMG checkout used for fusion, native build, and search |
+| `OOD_BASELINE_INDEX_ROOT` | Output root for baseline manifests, indexes, and result curves |
 | `PYTHONPATH` | Must include `src` and repository root when running scripts directly |
 
 ## 7. Testing and validation

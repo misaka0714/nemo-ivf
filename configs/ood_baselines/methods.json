@@ -1,0 +1,38 @@
+{
+  "protocol_version": 1,
+  "sources": {
+    "roargraph": {
+      "repository": "https://github.com/matchyc/RoarGraph",
+      "commit": "7c9ef95dcb9b1022a2e3b8dfee55409ad73c605e",
+      "root_env": "ROARGRAPH_ROOT",
+      "default_root": "/tmp/nemo-ivf-ood-baselines/RoarGraph",
+      "build_binary": "build/tests/test_build_roargraph",
+      "search_binary": "build/tests/test_search_roargraph",
+      "build": {"M_sq": 100, "M_pjbp": 35, "L_pjpq": 500, "threads": 64},
+      "search": {"threads": 16}
+    },
+    "cdmg": {
+      "repository": "https://github.com/Lsyhprum/CDMG",
+      "commit": "49cea604cc141ef5e2b84718564ca66a07baf200",
+      "root_env": "CDMG_ROOT",
+      "default_root": "/tmp/nemo-ivf-ood-baselines/CDMG",
+      "build_binary": "build/tests/test_build_roargraph",
+      "search_binary": "build/tests/test_search_roargraph",
+      "build": {"M_sq": 100, "M_pjbp": 35, "L_pjpq": 500, "threads": 64},
+      "fusion": {"anchor_num": 15, "query_metric": "ip"},
+      "search": {"threads": 1}
+    }
+  },
+  "dataset_variants": {
+    "t2i1m": {"roargraph": "RoarGraph-L2 adaptation", "cdmg": "CDMG+ L2 adaptation"},
+    "t2i10m": {"roargraph": "RoarGraph-L2 adaptation", "cdmg": "CDMG+ L2 adaptation"},
+    "laion10m": {"roargraph": "RoarGraph", "cdmg": "CDMG+"},
+    "webvid25m": {"roargraph": "RoarGraph 1M-build-query reproduction", "cdmg": "CDMG+"}
+  },
+  "anchors": [0.5, 0.7, 0.8, 0.85, 0.9, 0.95, 0.99],
+  "l_grid": [10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200, 220, 240, 260, 280, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 900, 1000, 1100, 1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900, 2000],
+  "search": {"topk": 100, "warmup_queries": 100, "repeats": 3},
+  "external_gt": {
+    "webvid25m": "/root/datasets/ood-anns/webvid-2.5m/raw/webvid.gt.10k.ibin"
+  }
+}
