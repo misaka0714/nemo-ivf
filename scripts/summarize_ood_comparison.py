@@ -81,6 +81,10 @@ def main() -> None:
             output["methods"][method] = json.loads(path.read_text())
         else:
             output["methods"][method] = {"method": method, "status": "missing", "source": str(path)}
+    build_summary_path = args.run_root / "build_summary.json"
+    if build_summary_path.exists():
+        build_summary = json.loads(build_summary_path.read_text())
+        output["build_costs"] = build_summary.get(args.dataset, {})
     destination = args.run_root / "comparison" / f"{args.dataset}.json"
     write_json(destination, output)
     print(json.dumps({"comparison": str(destination), "methods": list(output["methods"])}))
